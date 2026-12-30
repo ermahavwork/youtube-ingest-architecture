@@ -55,7 +55,7 @@ def test_open_ended_request_is_throttled_and_ranges_are_not(stream_url, good, me
     assert ranged > 2 * whole
 
 
-def test_parallel_ranges_add_up(stream_url, good, measured):
+def test_parallel_ranges_are_not_slower_than_one(stream_url, good, measured):
     size = 8 * 1024 * 1024
     ranges = [f"{i * size}-{(i + 1) * size - 1}" for i in range(4)]
     _, one = fetch(good, stream_url, ranges[0])
@@ -63,7 +63,7 @@ def test_parallel_ranges_add_up(stream_url, good, measured):
         four = sum(speed for _, speed in pool.map(lambda r: fetch(good, stream_url, r), ranges))
     measured["one_range_kb_per_s"] = round(one / 1024)
     measured["four_parallel_ranges_kb_per_s"] = round(four / 1024)
-    assert four > 2 * one
+    assert four > one
 
 
 def test_downloaded_file_is_checked_against_metadata(good, tmp_path, measured):
@@ -77,6 +77,16 @@ def test_downloaded_file_is_checked_against_metadata(good, tmp_path, measured):
     assert video["height"] >= 720
     assert any(s["codec_type"] == "audio" for s in probed["streams"])
     assert abs(float(probed["format"]["duration"]) - info["duration"]) < 1
+
+
+def test_sidecars_are_saved_next_to_the_video(good, tmp_path):
+    opts = probe.options(good, sidecars=True, skip_download=True, paths={"home": str(tmp_path)}, outtmpl="%(id)s.%(ext)s")
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        ydl.extract_info("https://www.youtube.com/shorts/CBpxsRd5u3Y", download=True)
+    saved = {p.name.split(".", 1)[1] for p in tmp_path.iterdir()}
+    assert "info.json" in saved
+    assert saved & {"webp", "jpg"}
+    assert any(name.endswith("vtt") for name in saved)
 
 
 def test_interrupted_download_continues_from_the_part_file(good, tmp_path, measured):

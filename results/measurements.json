@@ -1,9 +1,9 @@
 {
   "stream_url_ttl_hours": 6.0,
-  "open_ended_request_kb_per_s": 182,
-  "ten_megabyte_range_kb_per_s": 1677,
-  "one_range_kb_per_s": 1148,
-  "four_parallel_ranges_kb_per_s": 5263,
+  "open_ended_request_kb_per_s": 209,
+  "ten_megabyte_range_kb_per_s": 21629,
+  "one_range_kb_per_s": 21637,
+  "four_parallel_ranges_kb_per_s": 31110,
   "short_video": {
     "height": 720,
     "codec": "h264",
@@ -14,9 +14,9 @@
     "continued_from": 262144,
     "total": 5808472
   },
-  "720p_megabytes_by_codec_10min": {
-    "avc1": 160.0,
+  "720p_video_megabytes_10min": {
+    "av01": 69.6,
     "vp9": 128.4,
-    "av01": 69.6
+    "h264": 160.0
   }
 }
